@@ -98,7 +98,7 @@ public class IOInterface {
 
             String hint = (idLabel == null)
                     ? "Enter 'n' for next page, 'p' for previous page, or 'b' to go back"
-                    : "Enter 'n' for next page, 'p' for previous page, 'b' to go back, or a " + idLabel + " to view details";
+                    : "Enter 'n' for next page, 'p' for previous page, 'b' to go back, or a " + idLabel + " to" + idAction;
             System.out.println();
             System.out.println("Page " + page + " of " + result.getTotalPages());
             System.out.println(hint);
