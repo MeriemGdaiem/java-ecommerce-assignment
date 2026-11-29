@@ -26,7 +26,7 @@ public class CustomerMenu {
                     showProducts();
                     break;
                 case "4":
-                    io.browse("Order History", productOp.getProducts(), "product ID", "buy it", this::buyProduct);
+            io.browse("Order History", orderOp.getOrdersByUser(customer.getUserId()), null, null);
                     break;
                 case "5":
                     StatisticsOperation.generateConsumptionFigures(customer);
@@ -98,5 +98,21 @@ public class CustomerMenu {
         String keyword = io.getUserInput("Enter a keyword to search (or press Enter to show all): ").trim();
         List<Product> list = keyword.isEmpty() ? productOp.getProducts() : productOp.getProductListByKeyword(keyword);
         io.browse(keyword.isEmpty() ? "Product List" : "Search Results", list, null, null);
+    }
+
+    private void buyProduct(String productId) {
+        Product product = productOp.getProductById(productId.toLowerCase());
+        if (product == null) {
+            io.printErrorMessage("No product with ID '" + productId + "'.");
+            return;
+        }
+        String answer = io.getUserInput(String.format("Buy '%s' for %.2f? (y/n): ",
+                product.getProName(), product.getProCurrentPrice())).trim();
+        if (answer.equalsIgnoreCase("y")) {
+            Order order = orderOp.addOrder(customer.getUserId(), product.getProId(), TimeUtil.now());
+            io.printMessage("Order placed successfully: " + order);
+        } else {
+            io.printMessage("Cancelled. No order was placed.");
+        }
     }
 }
