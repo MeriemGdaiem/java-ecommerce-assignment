@@ -1,14 +1,5 @@
-/**
- * Entry point of the E-Commerce console program. Shows the main menu
- * (Login / Register / Quit) and hands over to the admin or customer menu after a login.
- */
-public class Main {
 
-    /**
-     * Starts the program.
-     *
-     * @param args not used
-     */
+public class Main {
     public static void main(String[] args) {
         IOInterface io = IOInterface.getInstance();
         boolean running = true;
@@ -31,8 +22,6 @@ public class Main {
             }
         }
     }
-
-    /** Asks for "username password" on one line and opens the menu that matches the user's role. */
     private static void login() {
         IOInterface io = IOInterface.getInstance();
         String line = io.getUserInput("Enter username and password: ").trim();
