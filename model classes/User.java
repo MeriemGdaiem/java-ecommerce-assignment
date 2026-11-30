@@ -64,4 +64,11 @@ public abstract class User {
     public void setUserRole(String userRole) {
         this.userRole = userRole;
     }
+    @Override
+    public String toString() {
+        return "{\"user_id\":\"" + userId + "\", \"user_name\":\"" + userName
+                + "\", \"user_password\":\"" + userPassword
+                + "\", \"user_register_time\":\"" + userRegisterTime
+                + "\", \"user_role\":\"" + userRole + "\"}";
+    }
 }
