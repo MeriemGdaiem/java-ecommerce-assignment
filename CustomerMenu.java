@@ -97,7 +97,7 @@ public class CustomerMenu {
     private void showProducts() {
         String keyword = io.getUserInput("Enter a keyword to search (or press Enter to show all): ").trim();
         List<Product> list = keyword.isEmpty() ? productOp.getProducts() : productOp.getProductListByKeyword(keyword);
-        io.browse(keyword.isEmpty() ? "Product List" : "Search Results", list, "product ID", this::buyProduct);
+        io.browse(keyword.isEmpty() ? "Product List" : "Search Results", list, "product ID", "buy it", this::buyProduct);
     }
 
     private void buyProduct(String productId) {
