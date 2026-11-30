@@ -25,7 +25,7 @@ public class ProductOperation {
         products.clear();
         for (String line : FileManager.readLines(FileManager.PRODUCT_FILE)) {
             Map<String, String> f = FileManager.parseLine(line);
-            if (!f.keySet().containsAll(java.util.Arrays.asList("pro_id", "pro_model", "pro_category",
+                    if (!f.keySet().containsAll(java.util.Arrays.asList("pro_id", "pro_model", "pro_category",
                 "pro_name", "pro_current_price", "pro_raw_price", "pro_discount", "pro_likes_count"))) {
                 System.out.println("Warning: skipped product line with missing fields: " + line);
                 continue;
