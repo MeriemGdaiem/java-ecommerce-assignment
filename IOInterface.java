@@ -90,7 +90,7 @@ public class IOInterface {
     }
 
     public <T> void browse(String title, List<T> items, String idLabel, Consumer<String> onOtherInput) {
-    
+    }
     public <T> void browse(String title, List<T> items, String idLabel,String idAction, Consumer<String> onOtherInput) {
         int page = 1;
         while (true) {
