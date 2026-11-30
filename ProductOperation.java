@@ -46,7 +46,7 @@ public class ProductOperation {
     }
     public Product getProductById(String proId) {
         for (Product p : products) {
-            if (p.getProId().equals(proId)) {
+            if (proId != null && proId.equals(p.getProId())) {
                 return p;
             }
         }
