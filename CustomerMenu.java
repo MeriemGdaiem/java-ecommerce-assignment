@@ -26,7 +26,7 @@ public class CustomerMenu {
                     showProducts();
                     break;
                 case "4":
-            io.browse("Order History", orderOp.getOrdersByUser(customer.getUserId()), null, null);
+                    io.browse("Order History", orderOp.getOrdersByUser(customer.getUserId()), null, null);
                     break;
                 case "5":
                     StatisticsOperation.generateConsumptionFigures(customer);
