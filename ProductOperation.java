@@ -25,6 +25,12 @@ public class ProductOperation {
         products.clear();
         for (String line : FileManager.readLines(FileManager.PRODUCT_FILE)) {
             Map<String, String> f = FileManager.parseLine(line);
+            if (!f.keySet().containsAll(java.util.Arrays.asList("pro_id", "pro_model", "pro_category",
+                "pro_name", "pro_current_price", "pro_raw_price", "pro_discount", "pro_likes_count"))) {
+                System.out.println("Warning: skipped product line with missing fields: " + line);
+                continue;
+    }
+
             try {
                 products.add(new Product(f.get("pro_id"), f.get("pro_model"), f.get("pro_category"),
                         f.get("pro_name"), Double.parseDouble(f.get("pro_current_price")),
@@ -40,7 +46,7 @@ public class ProductOperation {
     }
     public Product getProductById(String proId) {
         for (Product p : products) {
-            if (p.getProId().equals(proId)) {
+            if (proId != null && proId.equals(p.getProId())) {
                 return p;
             }
         }

@@ -1,0 +1,2 @@
+{"user_id":"u_1582589342", "user_name":"admin", "user_password":"^^J4aSRdMAmvwiw5nSj15A2P23$$", "user_register_time":"30-11-2026_01:22:20", "user_role":"admin"}
+{"user_id":"u_3180419220", "user_name":"Nguyen", "user_password":"^^IALkqiGynGUhJThBh1uo2YY3Gc@$$", "user_register_time":"30-11-2026_01:23:33", "user_role":"customer", "user_email":"nguyenlinh2007@gmail.com", "user_mobile":"0485825467"}
