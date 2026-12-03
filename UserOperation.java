@@ -213,4 +213,9 @@ public class UserOperation {
         saveUsers();
         return before - users.size();
     }
+        public String generateUniqueUserId() {
+        java.util.Random rand = new java.util.Random();
+        long number = 1000000000L + (long)(rand.nextDouble() * 9000000000L);
+        return "u_" + number;
+    }
 }
