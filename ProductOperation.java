@@ -1,93 +1,79 @@
+import java.io.File;
 import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.TreeMap;
+import java.util.Scanner;
 
 public class ProductOperation {
-
     private static ProductOperation instance;
-
-    private final ArrayList<Product> products = new ArrayList<>();
-
-    private ProductOperation() {
-        loadProducts();
-    }
+    
+    private ProductOperation() {}
+    
     public static ProductOperation getInstance() {
         if (instance == null) {
             instance = new ProductOperation();
         }
         return instance;
     }
-    private void loadProducts() {
-        products.clear();
-        for (String line : FileManager.readLines(FileManager.PRODUCT_FILE)) {
-            Map<String, String> f = FileManager.parseLine(line);
-            try {
-                products.add(new Product(f.get("pro_id"), f.get("pro_model"), f.get("pro_category"),
-                        f.get("pro_name"), Double.parseDouble(f.get("pro_current_price")),
-                        Double.parseDouble(f.get("pro_raw_price")), Double.parseDouble(f.get("pro_discount")),
-                        Integer.parseInt(f.get("pro_likes_count"))));
-            } catch (NumberFormatException | NullPointerException e) {
-                System.out.println("Warning: skipped invalid product line: " + line);
+
+    public List<Product> extractProductsFromFiles() {
+        List<Product> productList = new ArrayList<>();
+        try {
+            File file = new File("data/products.txt");
+            if (!file.exists()) return productList;
+
+            Scanner scanner = new Scanner(file);
+            while (scanner.hasNextLine()) {
+                String line = scanner.nextLine().trim();
+                if (line.isEmpty()) continue;
+                
+                String[] parts = line.replace("{", "").replace("}", "").replace("\"", "").split(",");
+                
+                String proId = parts[0].split(":")[1].trim();
+                String proModel = parts[1].split(":")[1].trim();
+                String proCategory = parts[2].split(":")[1].trim();
+                String proName = parts[3].split(":")[1].trim();
+                double currentPrice = Double.parseDouble(parts[4].split(":")[1].trim());
+                double rawPrice = Double.parseDouble(parts[5].split(":")[1].trim());
+                double discount = Double.parseDouble(parts[6].split(":")[1].trim());
+                int likes = Integer.parseInt(parts[7].split(":")[1].trim());
+
+                productList.add(new Product(proId, proModel, proCategory, proName, currentPrice, rawPrice, discount, likes));
             }
+            scanner.close();
+        } catch (Exception e) {
+            System.out.println("Error reading products: " + e.getMessage());
         }
-    }
-    public ArrayList<Product> getProducts() {
-        return new ArrayList<>(products);
-    }
-    public Product getProductById(String proId) {
-        for (Product p : products) {
-            if (p.getProId().equals(proId)) {
-                return p;
-            }
-        }
-        return null;
-    }
-    public ArrayList<Product> getProductListByKeyword(String keyword) {
-        String k = keyword.toLowerCase(Locale.ROOT);
-        ArrayList<Product> result = new ArrayList<>();
-        for (Product p : products) {
-            if (p.getProName().toLowerCase(Locale.ROOT).contains(k)
-                    || p.getProModel().toLowerCase(Locale.ROOT).contains(k)
-                    || p.getProCategory().toLowerCase(Locale.ROOT).contains(k)) {
-                result.add(p);
-            }
-        }
-        return result;
-    }
-    public Map<String, Double> countByCategory() {
-        Map<String, Double> map = new TreeMap<>();
-        for (Product p : products) {
-            map.merge(p.getProCategory(), 1.0, Double::sum);
-        }
-        return map;
-    }
-    public Map<String, Double> countByDiscountGroup() {
-        Map<String, Double> map = new LinkedHashMap<>();
-        map.put("No discount", 0.0);
-        map.put("1-10%", 0.0);
-        map.put("11-20%", 0.0);
-        map.put("21-30%", 0.0);
-        map.put("Over 30%", 0.0);
-        for (Product p : products) {
-            double d = p.getProDiscount();
-            String key = d <= 0 ? "No discount" : d <= 10 ? "1-10%" : d <= 20 ? "11-20%" : d <= 30 ? "21-30%" : "Over 30%";
-            map.merge(key, 1.0, Double::sum);
-        }
-        map.values().removeIf(v -> v == 0.0);
-        return map;
+        return productList;
     }
 
-    public Map<String, Double> topLiked(int n) {
-        List<Product> sorted = new ArrayList<>(products);
-        sorted.sort(Comparator.comparingInt(Product::getProLikesCount).reversed());
-        Map<String, Double> map = new LinkedHashMap<>();
-        for (int i = 0; i < Math.min(n, sorted.size()); i++) {
-            map.put(sorted.get(i).getProName(), (double) sorted.get(i).getProLikesCount());
+    public ProductListResult getProductList(int pageNumber) {
+        List<Product> allProducts = extractProductsFromFiles();
+        int totalProducts = allProducts.size();
+        int totalPages = (int) Math.ceil((double) totalProducts / 10);
+        
+        if (totalPages == 0) totalPages = 1;
+
+        int startIndex = (pageNumber - 1) * 10;
+        int endIndex = Math.min(startIndex + 10, totalProducts);
+
+        List<Product> pageList = new ArrayList<>();
+        if (startIndex < totalProducts) {
+            pageList = allProducts.subList(startIndex, endIndex);
         }
-        return map;
+
+        return new ProductListResult(pageList, pageNumber, totalPages);
+    }
+
+    // Helper class for pagination
+    public static class ProductListResult {
+        public List<Product> list;
+        public int currentPage;
+        public int totalPages;
+
+        public ProductListResult(List<Product> list, int currentPage, int totalPages) {
+            this.list = list;
+            this.currentPage = currentPage;
+            this.totalPages = totalPages;
+        }
     }
 }
